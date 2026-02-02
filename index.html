@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-2 向量坐標表示法 - 選擇題測驗版</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #f0f4f8;
+            margin: 0; padding: 15px;
+            display: flex; justify-content: center;
+        }
+
+        .container {
+            width: 100%; max-width: 600px;
+            background: white; padding: 25px;
+            border-radius: 15px; box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        h2 { color: #1a73e8; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #e8f0fe; padding-bottom: 10px; }
+        
+        /* 表單樣式 */
+        .info-group { margin-bottom: 15px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; color: #444; }
+        input[type="text"], input[type="number"] {
+            width: 100%; padding: 12px; border: 2px solid #ddd;
+            border-radius: 8px; font-size: 16px; outline: none;
+        }
+
+        .question-area { display: none; }
+        .q-header { color: #70757a; font-size: 0.9em; margin-bottom: 10px; }
+        .q-text { font-size: 1.15em; color: #202124; margin-bottom: 20px; line-height: 1.5; font-weight: bold; }
+
+        /* 選項樣式 */
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            text-align: left; padding: 15px; border: 2px solid #e8eaed;
+            border-radius: 10px; background: white; cursor: pointer;
+            font-size: 1em; transition: 0.2s;
+        }
+        .option-btn:hover { background-color: #f8f9fa; border-color: #1a73e8; }
+        .option-btn.selected { background-color: #e8f0fe; border-color: #1a73e8; color: #1a73e8; font-weight: bold; }
+
+        .nav-btns { display: flex; gap: 10px; margin-top: 25px; }
+        button.nav {
+            flex: 1; padding: 12px; border: none; border-radius: 8px;
+            font-size: 1em; font-weight: bold; cursor: pointer;
+        }
+        .btn-prev { background: #e8eaed; color: #3c4043; }
+        .btn-next { background: #1a73e8; color: white; }
+        .btn-finish { background: #d93025; color: white; width: 100%; margin-top: 15px; }
+
+        /* 結果顯示 */
+        #result-screen { display: none; text-align: center; }
+        .score-box { background: #e8f0fe; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .score-val { font-size: 3em; color: #d93025; font-weight: 900; }
+        .review-list { text-align: left; margin-top: 20px; border-top: 1px solid #eee; }
+        .review-item { padding: 12px 0; border-bottom: 1px solid #fafafa; font-size: 0.95em; }
+
+        @media print { body { display: none; } }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+<div class="container">
+    <h2>3-2 向量坐標表示法 測驗</h2>
+
+    <div id="step-1">
+        <div class="info-group">
+            <label>班級：</label>
+            <input type="text" id="u-class" placeholder="請輸入班級">
+        </div>
+        <div class="info-group">
+            <label>座號：</label>
+            <input type="number" id="u-no" placeholder="請輸入座號">
+        </div>
+        <div class="info-group">
+            <label>姓名：</label>
+            <input type="text" id="u-name" placeholder="請輸入姓名">
+        </div>
+        <button class="btn-next" style="width:100%; margin-top:10px; padding:15px; border:none; border-radius:8px; cursor:pointer;" onclick="start()">開始作答</button>
+    </div>
+
+    <div id="step-2" class="question-area">
+        <div id="quiz-ui"></div>
+        <div class="nav-btns">
+            <button class="nav btn-prev" id="prev-btn" onclick="move(-1)">上一題</button>
+            <button class="nav btn-next" id="next-btn" onclick="move(1)">下一題</button>
+        </div>
+        <button class="btn-finish" onclick="finish()">結束作答</button>
+    </div>
+
+    <div id="result-screen">
+        <div class="score-box">
+            <div id="res-user" style="font-weight:bold; color:#555;"></div>
+            <div class="score-val" id="res-score">0</div>
+            <div style="font-weight:bold; color:#777;">測驗總分</div>
+        </div>
+        <h3>作答紀錄明細</h3>
+        <div id="res-list" class="review-list"></div>
+        <p style="color:gray; font-size:0.8em; margin-top:20px;">請截圖此畫面交給老師批閱</p>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "在坐標平面上，以原點 O 為起點的向量 OP 稱為？", o: ["單位向量", "位置向量", "零向量", "反向量"], a: 1 },
+        { q: "若 P 點坐標為 (a, b)，則向量 OP 的 x 分量為何？", o: ["a", "b", "√(a²+b²)", "0"], a: 0 },
+        { q: "向量 v = (3, 4) 的長度 |v| 為多少？", o: ["5", "7", "25", "1"], a: 0 },
+        { q: "設 A(1, 2), B(4, 6)，則向量 AB 的表示法為何？", o: ["(5, 8)", "(3, 4)", "(4, 6)", "(2, 3)"], a: 1 },
+        { q: "若 a = (1, 2), b = (3, 4)，則 a + b 等於？", o: ["(4, 6)", "(2, 2)", "(3, 8)", "(1, 2)"], a: 0 },
+        { q: "向量加法中，a + b = b + a 符合哪種運算性質？", o: ["結合律", "分配律", "交換律", "遞移律"], a: 2 },
+        { q: "若 a = (2, -3)，則 2a 等於？", o: ["(4, -3)", "(2, -6)", "(4, -6)", "(0, 0)"], a: 2 },
+        { q: "向量 a = (x, y)，其長度公式為？", o: ["x + y", "√(x² + y²)", "x² + y²", "|x + y|"], a: 1 },
+        { q: "與向量 a 大小相等但方向相反的向量稱為？", o: ["零向量", "單位向量", "等向量", "反向量"], a: 3 },
+        { q: "若向量 a = (0, 0)，則其長度為？", o: ["0", "1", "無限大", "不存在"], a: 0 },
+        { q: "長度為 1 的向量統稱為？", o: ["位置向量", "單位向量", "零向量", "法向量"], a: 1 },
+        { q: "平面向量中，向量 i 代表什麼？", o: ["(1, 1)", "(0, 1)", "(1, 0)", "(0, 0)"], a: 2 },
+        { q: "平面向量中，向量 j 代表什麼？", o: ["(0, 1)", "(1, 0)", "(1, 1)", "(-1, 0)"], a: 0 },
+        { q: "向量 a = (3, 5) 可表示為下列何者？", o: ["3i + 5j", "5i + 3j", "3i - 5j", "8ij"], a: 0 },
+        { q: "若實數 r = 0，則 ra 為何？", o: ["a", "r", "零向量", "1"], a: 2 },
+        { q: "向量 a = (x, y)，則其反向量 -a 為？", o: ["(y, x)", "(-x, -y)", "(x, -y)", "(-x, y)"], a: 1 },
+        { q: "若兩向量 a = b，則其對應的分量必須如何？", o: ["互為倒數", "相加為 0", "相等", "成比例"], a: 2 },
+        { q: "若 A(x1, y1), B(x2, y2)，則向量 AB 為？", o: ["(x1-x2, y1-y2)", "(x2-x1, y2-y1)", "(x1+x2, y1+y2)", "(x2+x1, y2+y1)"], a: 1 },
+        { q: "向量 (0.6, 0.8) 的長度為？", o: ["1.4", "0.48", "1", "1.2"], a: 2 },
+        { q: "性質 r(a + b) = ra + rb 稱之為？", o: ["交換律", "結合律", "分配律", "消去律"], a: 2 }
+    ];
+
+    let current = 0;
+    let userChoices = new Array(20).fill(null);
+
+    function start() {
+        if(!document.getElementById('u-class').value || !document.getElementById('u-name').value) {
+            alert("請完整填寫班級與姓名"); return;
+        }
+        document.getElementById('step-1').style.display = 'none';
+        document.getElementById('step-2').style.display = 'block';
+        render();
+    }
+
+    function render() {
+        const container = document.getElementById('quiz-ui');
+        const data = quizData[current];
+        let optionsHtml = data.o.map((opt, i) => `
+            <div class="option-btn ${userChoices[current] === i ? 'selected' : ''}" onclick="selectOpt(${i})">
+                ${String.fromCharCode(65 + i)}. ${opt}
+            </div>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="q-header">第 ${current + 1} 題 / 20</div>
+            <div class="q-text">${data.q}</div>
+            <div class="options-list">${optionsHtml}</div>
+        `;
+
+        document.getElementById('prev-btn').style.visibility = current === 0 ? 'hidden' : 'visible';
+        document.getElementById('next-btn').innerText = current === 19 ? "檢查題目" : "下一題";
+    }
+
+    function selectOpt(idx) {
+        userChoices[current] = idx;
+        render();
+    }
+
+    function move(step) {
+        current += step;
+        render();
+    }
+
+    function finish() {
+        if(!confirm("確定要結束作答並顯示分數嗎？")) return;
+        
+        let score = 0;
+        let reviewHtml = "";
+        
+        quizData.forEach((q, i) => {
+            const userPick = userChoices[i];
+            const isCorrect = userPick === q.a;
+            if(isCorrect) score += 5;
+            
+            const pickText = userPick !== null ? String.fromCharCode(65 + userPick) + ". " + q.o[userPick] : "未作答";
+            
+            reviewHtml += `
+                <div class="review-item">
+                    <b>第 ${i+1} 題：${q.q}</b><br>
+                    <span style="color:${isCorrect ? '#1e8e3e' : '#d93025'}">
+                        您的作答：${pickText} ${isCorrect ? '✓' : '✗'}
+                    </span>
+                </div>
+            `;
+        });
+
+        document.getElementById('step-2').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('res-score').innerText = score;
+        
+        const info = `${document.getElementById('u-class').value} 座號：${document.getElementById('u-no').value} 姓名：${document.getElementById('u-name').value}`;
+        document.getElementById('res-user').innerText = info;
+        document.getElementById('res-list').innerHTML = reviewHtml;
+        window.scrollTo(0,0);
+    }
+
+    // 防護
+    document.addEventListener('keydown', e => {
+        if (e.ctrlKey && ['c','v','s'].includes(e.key)) e.preventDefault();
+    });
+</script>
+
+</body>
+</html>
